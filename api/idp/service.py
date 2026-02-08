@@ -314,11 +314,9 @@ async def refresh_access_token(
         if auth.app.client_id != client_id:
             return None, None, None, None, "invalid_client"
 
-        # For confidential clients (those with a secret), require client auth on refresh
-        if auth.app.client_secret_hash and not client_secret:
-            return None, None, None, None, "invalid_client"
-
-        # Verify client secret if provided
+        # Public clients using PKCE cannot keep a client secret. Treat the refresh token itself
+        # as the primary credential. If a client secret is provided (confidential clients),
+        # verify it.
         if client_secret and not auth.app.verify_secret(client_secret):
             return None, None, None, None, "invalid_client"
 
